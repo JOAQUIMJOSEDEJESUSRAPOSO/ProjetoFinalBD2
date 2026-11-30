@@ -1,4 +1,10 @@
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
+from redis.exceptions import RedisError
+
+from app.database import mongo_client
+from app.redis_client import redis_client
 
 app = FastAPI(
     title="SmartCampus API",
@@ -17,6 +23,25 @@ def root():
 
 @app.get("/health", tags=["Sistema"])
 def health_check():
-    return {
-        "status": "ok"
+    status = {
+        "api": "ok",
+        "mongodb": "ok",
+        "redis": "ok"
     }
+
+    try:
+        mongo_client.admin.command("ping")
+    except PyMongoError:
+        status["mongodb"] = "error"
+
+    try:
+        redis_client.ping()
+    except RedisError:
+        status["redis"] = "error"
+
+    healthy = all(value == "ok" for value in status.values())
+
+    return JSONResponse(
+        content=status,
+        status_code=200 if healthy else 503
+    )
