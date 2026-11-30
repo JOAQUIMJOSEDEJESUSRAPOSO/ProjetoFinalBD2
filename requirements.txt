@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+pymongo
+redis
+pydantic-settings
+python-dotenv

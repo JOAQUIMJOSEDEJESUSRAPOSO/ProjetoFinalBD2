@@ -1,0 +1,16 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Variaveis de ambiente
+.env
+
+# IDE
+.vscode/
+
+# Testes
+.pytest_cache/
