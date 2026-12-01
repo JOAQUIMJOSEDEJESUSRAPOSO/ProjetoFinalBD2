@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from app.routes.measurements import router as measurements_router
+from app.routes.measurement_queries import router as measurement_queries_router
 from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 from redis.exceptions import RedisError
@@ -25,6 +26,8 @@ app = FastAPI(
 )
 
 app.include_router(devices_router)
+app.include_router(measurements_router)
+app.include_router(measurement_queries_router)
 
 
 @app.get("/", tags=["Sistema"])
