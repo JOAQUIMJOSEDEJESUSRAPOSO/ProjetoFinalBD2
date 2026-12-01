@@ -1,5 +1,10 @@
 # SmartCampus API
 
+## Documentacao tecnica das medicoes
+
+Consulte [docs/measurements.md](docs/measurements.md) para modelagem,
+consultas, paginacao, cache Redis e dados de exemplo.
+
 Projeto final da disciplina de Sistemas de Banco de Dados II.
 
 Sistema de monitoramento de dispositivos instalados em salas e laboratórios universitários.
