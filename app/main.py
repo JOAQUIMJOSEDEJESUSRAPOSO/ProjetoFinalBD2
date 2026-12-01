@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from app.routes.devices import router as devices_router
 from app.services.device_service import create_device_indexes
 from app.services.connectivity_service import sync_connectivity
+from app.services.measurement_indexes import create_measurement_indexes
 
 from app.database import mongo_client
 from app.redis_client import redis_client
@@ -15,6 +16,7 @@ from app.redis_client import redis_client
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_device_indexes()
+    create_measurement_indexes()
     sync_connectivity()
     yield
 
