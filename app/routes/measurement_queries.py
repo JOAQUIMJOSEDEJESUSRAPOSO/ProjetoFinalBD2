@@ -4,9 +4,10 @@ from fastapi import APIRouter, HTTPException, Query
 from pymongo.errors import PyMongoError
 
 from app.models.measurement import MeasurementPage, MeasurementResponse
+from app.services.measurement_cache import get_latest_measurement
 from app.services.measurement_service import (
-    get_latest_measurement_from_mongo,
     list_measurements,
+    measurements_collection,
     normalize_utc,
 )
 
@@ -62,7 +63,9 @@ def get_device_measurements(
 )
 def get_latest_device_measurement(device_id: str):
     try:
-        measurement = get_latest_measurement_from_mongo(device_id)
+        measurement = get_latest_measurement(
+            device_id, measurements_collection
+        )
     except PyMongoError as error:
         raise HTTPException(
             status_code=503,

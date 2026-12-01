@@ -1,6 +1,7 @@
 import logging
 
 from datetime import datetime, timezone, timedelta
+from pymongo import ReturnDocument
 from redis.exceptions import RedisError
 
 from app.database import db
@@ -29,21 +30,29 @@ def register_connectivity(device_id: str):
         )
 
 
-def update_last_seen(device_id: str):
-    now = datetime.now(timezone.utc)
+def update_last_seen(device_id: str, timestamp: datetime | None = None):
+    timestamp = timestamp or datetime.now(timezone.utc)
+    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    else:
+        timestamp = timestamp.astimezone(timezone.utc)
 
-    result = devices_collection.update_one(
+    updated_device = devices_collection.find_one_and_update(
         {"_id": device_id},
-        {"$max": {"last_seen": now}}
+        {"$max": {"last_seen": timestamp}},
+        projection={"last_seen": 1},
+        return_document=ReturnDocument.AFTER,
     )
 
-    if result.matched_count == 0:
+    if updated_device is None:
         return False
+
+    latest_seen = updated_device.get("last_seen") or timestamp
 
     try:
         redis_client.zadd(
             LAST_SEEN_KEY,
-            {device_id: now.timestamp()},
+            {device_id: latest_seen.timestamp()},
             gt=True
         )
     except RedisError:
