@@ -17,4 +17,3 @@ def register_measurement(device_id: str, measurement: MeasurementCreate):
             status_code=503,
             detail="Não foi possível salvar a medição no MongoDB",
         ) from error
-
